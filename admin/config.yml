@@ -34,8 +34,8 @@ collections:
     label: Obras
     label_singular: Obra
     description: >
-      Todas las obras de la web. Usa «Agrupar por» → Sección para verlas por secciones.
-      El número de «Orden» decide la posición dentro de su sección (de menor a mayor).
+      Todas las obras de la web. Para verlas en orden: «Group by» → Sección y «Ordenar por» → Posición.
+      El número de «Posición» es el lugar que ocupa cada obra dentro de su sección: 1 es la primera.
     folder: content/obras
     extension: json
     format: json
@@ -43,8 +43,8 @@ collections:
     delete: true
     slug: "{{seccion}}--{{slug}}"
     identifier_field: titulo
-    summary: "{{titulo}}  ·  {{anio}}  ·  orden {{orden}}"
-    sortable_fields: [titulo, orden, anio]
+    summary: "{{orden}}. {{titulo}}  ({{anio}})"
+    sortable_fields: [orden, titulo, anio]
     view_groups:
       - { label: Sección, field: seccion }
       - { label: Publicada, field: publicada }
@@ -60,8 +60,8 @@ collections:
         search_fields: ["secciones.*.nombre"]
         display_fields: ["secciones.*.nombre"]
         value_field: "secciones.*.id"
-      - { label: Orden dentro de la sección, name: orden, widget: number, value_type: int, default: 100,
-          hint: "Las obras se muestran de menor a mayor. Usa saltos de 10 (10, 20, 30...) para poder intercalar obras después." }
+      - { label: Posición dentro de la sección, name: orden, widget: number, value_type: float, step: 0.5, min: 0, default: 99,
+          hint: "1 es la primera obra de la sección, 2 la segunda, etc. Para colocar una obra ENTRE dos, usa un decimal: entre la 2 y la 3, pon 2.5. Para mandarla al final, pon un número mayor que el último (por ejemplo 99)." }
       - { label: Año, name: anio, widget: string, required: false, hint: "Por ejemplo: 2025, 2018–, 2025–2026" }
       - { label: "Mostrar «Alberto Alber, año» bajo el título", name: mostrarNombre, widget: boolean, default: true,
           hint: "Desactívalo en las obras que no has dirigido o firmado: solo se verá el año." }
@@ -133,7 +133,7 @@ collections:
     editor: { preview: false }
     files:
       - name: sitio
-        label: Sobre mí, contacto y fondos
+        label: Sobre mí, contacto, redes y fondos
         file: content/sitio.json
         format: json
         fields:
@@ -150,19 +150,50 @@ collections:
             required: false
             choose_url: true
             hint: "Sube el PDF del currículum. Es el botón «Descargar CV» de la página Sobre mí."
-          - label: Contacto y redes
+          - label: Contacto
             name: contacto
             widget: object
+            collapsed: false
             fields:
               - { label: Email, name: email, widget: string }
-              - { label: Instagram, name: instagram, widget: string }
-              - { label: YouTube, name: youtube, widget: string }
-              - { label: IMDb, name: imdb, widget: string }
-          - { label: Fondo de la portada, name: fondoInicio, widget: image }
+          - label: Redes sociales
+            name: redes
+            widget: list
+            collapsed: false
+            summary: "{{fields.red}}: {{fields.url}}"
+            hint: "Se muestran como iconos en la portada y en Sobre mí, en este orden (arrastra para cambiarlo). Pulsa «Add» para añadir otra red."
+            fields:
+              - label: Red
+                name: red
+                widget: select
+                default: instagram
+                options:
+                  - { label: Instagram, value: instagram }
+                  - { label: IMDb, value: imdb }
+                  - { label: YouTube, value: youtube }
+                  - { label: Vimeo, value: vimeo }
+                  - { label: TikTok, value: tiktok }
+                  - { label: "X (Twitter)", value: x }
+                  - { label: Facebook, value: facebook }
+                  - { label: Bluesky, value: bluesky }
+                  - { label: Threads, value: threads }
+                  - { label: Behance, value: behance }
+                  - { label: Letterboxd, value: letterboxd }
+                  - { label: Spotify, value: spotify }
+                  - { label: SoundCloud, value: soundcloud }
+                  - { label: Bandcamp, value: bandcamp }
+                  - { label: LinkedIn, value: linkedin }
+                  - { label: Pinterest, value: pinterest }
+                  - { label: "Página web (icono de globo)", value: web }
+                  - { label: "Otra (se muestra su nombre en texto)", value: otra }
+              - { label: Enlace (https://...), name: url, widget: string }
+              - { label: Nombre (solo para «Otra»), name: nombre, widget: string, required: false }
+          - { label: Fondo de la portada (inicio), name: fondoInicio, widget: image,
+              hint: "Los fondos de las demás secciones se cambian en Ajustes → Secciones del menú y fondos." }
           - { label: Fondo de Sobre mí, name: fondoSobreMi, widget: image }
 
       - name: secciones
-        label: Secciones del menú
+        label: Secciones del menú y fondos
         file: content/secciones.json
         format: json
         fields:
@@ -170,8 +201,9 @@ collections:
             name: secciones
             widget: list
             summary: "{{fields.nombre}}"
+            collapsed: false
             hint: >
-              Arrastra para cambiar el orden del menú. «Sobre mí» siempre va al final.
+              Cada sección tiene aquí su imagen de fondo. Arrastra para cambiar el orden del menú. «Sobre mí» siempre va al final.
               Para crear una sección nueva, añádela aquí y luego asígnale obras.
             fields:
               - { label: Nombre en el menú, name: nombre, widget: string }

@@ -103,7 +103,7 @@ for (const w of works) {
   WORKS.push({
     section: o.seccion,
     slug,
-    order: Number(o.orden) || 0,
+    order: Number(String(o.orden).replace(",", ".")) || 999,
     title: o.titulo || "",
     year: String(o.anio || ""),
     hideArtist: o.mostrarNombre === false,
@@ -127,11 +127,11 @@ const SITE = {
   artist: sitio.artista || "",
   contact: {
     email: sitio.contacto?.email || "",
-    instagram: sitio.contacto?.instagram || "",
-    youtube: sitio.contacto?.youtube || "",
-    imdb: sitio.contacto?.imdb || "",
     cvPdf: /^https?:/.test(sitio.cv || "") ? sitio.cv : rel(sitio.cv)
-  }
+  },
+  // Redes sociales, en el orden del gestor: { type: "instagram", url, name }
+  social: (sitio.redes || []).filter(r => r && r.url)
+    .map(r => ({ type: r.red || "otra", url: r.url, name: r.nombre || "" }))
 };
 const SECTIONS = [...secciones.map(s => ({ id: s.id, name: s.nombre })), { id: "sobre-mi", name: "Sobre mí" }];
 const BACKGROUNDS = { home: rel(sitio.fondoInicio), "sobre-mi": rel(sitio.fondoSobreMi) };

@@ -200,6 +200,13 @@ body.is-home .home-social-block { display: flex; }
 .social-icon-btn img { opacity: 0.85; transition: filter 0.3s ease, opacity 0.3s ease; }
 .social-icon-btn:hover img { opacity: 1; filter: brightness(0.4); }
 
+/* Redes sin icono («Otra» en el gestor): se muestra su nombre */
+.social-text {
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid currentColor;
+}
+
 .email-link {
   font-size: 0.95rem;
   color: rgba(255, 255, 255, 0.8);
