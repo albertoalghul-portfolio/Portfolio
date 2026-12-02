@@ -76,12 +76,15 @@ function metaLine(work) {
   return work.year ? `${SITE.artist}, ${work.year}` : SITE.artist;
 }
 
+/* Triángulo de "play" dibujado (el carácter ▶ se convierte en emoji azul en los móviles) */
+const PLAY_ICON = `<svg class="play-icon" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>`;
+
 /* Botones "Ver vídeo" y "Ver en IMDb".
    En data.js: video = [["Ver vídeo", "https://..."]] (puede haber varios) e imdb = "https://..." */
 function workActionsHtml(work) {
   const buttons = [];
   (work.video || []).forEach(([label, url]) =>
-    buttons.push(`<a class="work-btn" href="${url}" target="_blank" rel="noopener">▶ ${label}</a>`)
+    buttons.push(`<a class="work-btn" href="${url}" target="_blank" rel="noopener">${PLAY_ICON}${label}</a>`)
   );
   if (work.imdb) buttons.push(`<a class="work-btn" href="${work.imdb}" target="_blank" rel="noopener">Ver en IMDb</a>`);
   return buttons.length ? `<div class="work-actions">${buttons.join("")}</div>` : "";
@@ -272,6 +275,10 @@ document.addEventListener("contextmenu", (e) => {
 });
 document.addEventListener("dragstart", (e) => {
   if (e.target.tagName === "IMG") e.preventDefault();
+});
+/* Ctrl+S / Cmd+S ("Guardar página como...", que descarga las imágenes visibles) */
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") e.preventDefault();
 });
 
 renderMenu();
