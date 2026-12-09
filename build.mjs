@@ -81,7 +81,12 @@ async function optimize(relPath) {
 // Miniatura para la página de sección
 async function thumbnail(w) {
   const { o, slug, imagenes } = w;
-  if (!o.portada && o.miniatura) return rel(o.miniatura);
+  // La miniatura antigua solo vale si la obra conserva alguna imagen de su misma carpeta
+  // (si se han sustituido todas las fotos, se crea una portada nueva con las actuales)
+  if (!o.portada && o.miniatura) {
+    const dir = rel(o.miniatura).replace(/[^/]+$/, "");
+    if (imagenes.some(i => rel(i).startsWith(dir))) return rel(o.miniatura);
+  }
   const source = rel(o.portada || imagenes[0]);
   if (!sharp) return source;
   const outRel = `img/miniaturas/${o.seccion}/${slug}.jpg`;

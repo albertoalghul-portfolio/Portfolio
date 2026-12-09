@@ -91,7 +91,7 @@ collections:
           - { label: "Arriba", value: "50% 20%" }
           - { label: "Abajo", value: "50% 80%" }
       - { label: "Miniatura actual (automática)", name: miniatura, widget: image, required: false,
-          hint: "Recorte que ya existía. No hace falta tocarla: si eliges una portada arriba, se ignora." }
+          hint: "Recorte que ya existía. No hace falta tocarla: se ignora si eliges una portada arriba o si cambias todas las imágenes de la obra." }
 
       - { label: Descripción, name: texto, widget: text, required: false,
           hint: "El texto principal que aparece bajo el título." }
