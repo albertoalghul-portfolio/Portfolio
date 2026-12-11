@@ -690,6 +690,9 @@ body.is-home .home-social-block { display: flex; }
     margin-top: 0;
     text-align: right;
     white-space: nowrap;
+    font-size: 1.05rem;   /* mismo tamaño que el título */
+    line-height: 1.3;
+    color: #ffffff;
   }
 
   .work-caption-mobile {
