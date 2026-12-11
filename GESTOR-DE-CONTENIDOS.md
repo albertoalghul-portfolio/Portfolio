@@ -60,23 +60,15 @@ Abre `https://alberto-alber.pages.dev/admin`, pulsa **Iniciar sesión con GitHub
 
 ## Cómo se usa
 
-- **Obras** → lista de todas las obras. Para verlas en orden: «Group by → Sección» y
-  «Ordenar por → Posición».
-  - **Nueva obra:** botón **+ Obra**. Elige la sección, escribe título, año, descripción
-    y sube las imágenes.
-  - **Orden en la sección:** campo «Posición». 1 es la primera obra, 2 la segunda...
-    Para meter una obra entre la 2 y la 3, ponle 2.5. Para mandarla al final, un número alto (99).
-  - **Orden de las imágenes:** arrástralas.
-  - **Portada de la página de sección:** campo «Portada»; «Encuadre» la desplaza si se recorta.
-  - **Ficha, créditos, premios:** «Bloques de información», uno por bloque, con título opcional.
-  - **Ocultar sin borrar:** desactiva «Publicada».
-  - **Borrar:** dentro de la obra, botón «Eliminar entrada».
-- **Ajustes de la web**
-  - **Sobre mí, contacto, redes y fondos:** biografía, currículum (PDF), email, fondo de la
-    portada y de Sobre mí, y **redes sociales** (añade las que quieras con «Add»; Instagram,
-    IMDb, YouTube, Vimeo, TikTok, X, Facebook, Bluesky, Threads, Behance, Letterboxd, Spotify,
-    SoundCloud, Bandcamp, LinkedIn, Pinterest o página web tienen icono propio).
-  - **Secciones del menú y fondos:** el **fondo de cada sección**, el orden del menú, los
-    nombres y el formato A4. Aquí también se crean secciones nuevas.
+Dentro del gestor, arriba, está la pestaña **❓ AYUDA** con instrucciones paso a paso y capturas
+(el archivo es `admin/ayuda.html`). Se abre sola la primera vez que entras.
 
-Las imágenes que subas se reducen solas a tamaño web al publicar (no hace falta prepararlas).
+El gestor tiene tres apartados:
+
+- **Obras:** todas las obras (fotos, textos, portada, posición, vídeos, IMDb, enlaces).
+- **Sobre mí:** biografía, currículum (PDF), email y redes sociales.
+- **Secciones del menú y fondos:** el menú de la web, el fondo de cada sección, el de la
+  portada y el de Sobre mí, y las secciones nuevas.
+
+Tras pulsar **Publicar → Publicar ahora**, la web tarda unos minutos en actualizarse.
+Las imágenes que subas se reducen solas a tamaño web al publicar.

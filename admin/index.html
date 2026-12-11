@@ -5,8 +5,151 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>Gestor de contenidos | Alberto Alber</title>
+  <style>
+    /* Tipografía pixelada Pixelify Sans (licencia OFL, archivos en admin/fonts) */
+    @font-face { font-family: "Pixelify Sans"; font-weight: 400; font-display: swap; src: url("fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Pixelify Sans"; font-weight: 500 700; font-display: swap; src: url("fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); }
+
+    /* =====================================================================
+       TEMA OSCURO «16 BITS» DEL GESTOR
+       El gestor (Decap CMS) es claro de serie. Para oscurecerlo entero sin
+       dejar cajas blancas sueltas, se invierten los colores de toda la
+       página y se vuelven a invertir fotos y vista previa, que así se ven
+       con sus colores reales. Los colores vivos (magenta, cian) se mantienen.
+       ===================================================================== */
+    html {
+      background: #eff0f4;
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    img, video, iframe, picture,
+    [style*="background-image"] {
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    /* Tipografía pixelada en menús, títulos, etiquetas y botones */
+    body, button, label, h1, h2, h3, h4, a,
+    [class*="FieldLabel"], [class*="ListCardTitle"], [class*="SidebarNavLink"] {
+      font-family: "Pixelify Sans", "Courier New", monospace !important;
+      letter-spacing: 0.02em;
+    }
+
+    /* Los textos que escribes se quedan en letra normal, para leer bien */
+    input, textarea, select, [contenteditable="true"] {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif !important;
+      letter-spacing: 0 !important;
+    }
+
+    /* Esquinas rectas, como en los juegos de 16 bits */
+    *, *::before, *::after { border-radius: 0 !important; }
+
+    /* Tarjetas con borde y sombra «pixel» */
+    [class*="card-card"] {
+      border: 2px solid #1a1a1a !important;
+      box-shadow: 4px 4px 0 #ff2bd6 !important;
+    }
+
+    [class*="ListCard-card"]:hover, [class*="ListCard"][class*="card-card"]:hover {
+      box-shadow: 4px 4px 0 #11d6e8 !important;
+      transform: translate(-1px, -1px);
+    }
+
+    /* Barra superior con línea magenta */
+    [class*="AppHeader-css"], header[class*="AppHeader"] {
+      border-bottom: 4px solid #ff2bd6 !important;
+    }
+
+    /* Botones principales con sombra dura */
+    [class*="CollectionTopNewButton"],
+    [class*="AppHeaderQuickNewButton"],
+    [class*="PublishButton"],
+    [class*="StyledDropdownButton"] {
+      box-shadow: 3px 3px 0 #11d6e8 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Líneas de televisor antiguo, muy suaves */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2147483000;
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.035) 0 1px, transparent 1px 3px);
+    }
+
+    /* ---------- Pestaña y panel de AYUDA ---------- */
+    .aa-help-li { display: flex; align-items: center; align-self: stretch; }
+
+    .aa-help-tab {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: 0.5rem;
+      padding: 0.45rem 0.9rem !important;
+      border: 2px solid #ff2bd6 !important;
+      box-shadow: 3px 3px 0 #ff2bd6;
+      color: #ff2bd6 !important;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      background: transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .aa-help-tab:hover { background: #ff2bd6; color: #fff !important; }
+
+    #aa-help {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483600;
+      display: none;
+      flex-direction: column;
+      background: #eff0f4;
+    }
+
+    #aa-help.open { display: flex; }
+
+    #aa-help .aa-help-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.7rem 1.2rem;
+      border-bottom: 4px solid #ff2bd6;
+      font-family: "Pixelify Sans", monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    #aa-help button {
+      font-family: "Pixelify Sans", monospace;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border: 2px solid #1a1a1a;
+      background: #fff;
+      box-shadow: 3px 3px 0 #11d6e8;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    #aa-help iframe { flex: 1; width: 100%; border: 0; }
+  </style>
 </head>
 <body>
+  <!-- Panel de ayuda (se abre con la pestaña AYUDA de arriba) -->
+  <div id="aa-help" role="dialog" aria-label="Ayuda del gestor">
+    <div class="aa-help-bar">
+      <span>❓ AYUDA DEL GESTOR</span>
+      <button type="button" id="aa-help-close">✕ Cerrar y volver</button>
+    </div>
+    <iframe title="Ayuda" data-src="ayuda.html"></iframe>
+  </div>
+
   <!-- Decap CMS: el editor se carga desde internet y lee admin/config.yml -->
   <script>window.CMS_MANUAL_INIT = true;</script>
   <script src="https://unpkg.com/decap-cms@3.17.3/dist/decap-cms.js"></script>
@@ -14,12 +157,42 @@
     // La dirección de la web (pages.dev o el dominio propio) se detecta sola
     CMS.init({ config: { backend: { base_url: window.location.origin } } });
 
-    // Vista previa de las obras con el aspecto de la web
+    /* ---------- AYUDA: pestaña en la barra de arriba ---------- */
+    const help = document.getElementById("aa-help");
+    const helpFrame = help.querySelector("iframe");
+    function openHelp(anchor) {
+      const src = "ayuda.html" + (anchor ? "#" + anchor : "");
+      if (helpFrame.getAttribute("src") !== src) helpFrame.setAttribute("src", src);
+      help.classList.add("open");
+    }
+    function closeHelp() { help.classList.remove("open"); }
+    document.getElementById("aa-help-close").addEventListener("click", closeHelp);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHelp(); });
+
+    function addHelpTab() {
+      const nav = document.querySelector('[class*="AppHeaderNavList"]');
+      if (!nav || nav.querySelector(".aa-help-tab")) return;
+      const li = document.createElement("li");
+      li.className = "aa-help-li";
+      const a = document.createElement("a");
+      a.className = "aa-help-tab";
+      a.textContent = "❓ Ayuda";
+      a.addEventListener("click", () => openHelp());
+      li.appendChild(a);
+      nav.appendChild(li);
+      // La primera vez que se entra al gestor, la ayuda se abre sola
+      try {
+        if (!localStorage.getItem("aa-help-visto")) { localStorage.setItem("aa-help-visto", "1"); openHelp(); }
+      } catch (e) { /* sin almacenamiento: no pasa nada */ }
+    }
+    new MutationObserver(addHelpTab).observe(document.body, { childList: true, subtree: true });
+
+    /* ---------- Vista previa de las obras con el aspecto de la web ---------- */
     CMS.registerPreviewStyle("/css/styles.css");
     const h = window.h || (window.React && window.React.createElement);
     CMS.registerPreviewTemplate("obras", ({ entry, getAsset }) => {
       const d = entry.get("data");
-      const imgs = (d.get("imagenes") || []).toJS ? d.get("imagenes").toJS() : [];
+      const imgs = d.get("imagenes") ? d.get("imagenes").toJS() : [];
       const bloques = d.get("bloques") ? d.get("bloques").toJS() : [];
       return h("div", { style: { background: "#0b0b0b", minHeight: "100vh", padding: "2rem", color: "#eaeaea" } },
         h("div", { className: "work-detail" },

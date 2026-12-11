@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Ayuda del gestor | Alberto Alber</title>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; font-weight: 400; font-display: swap; src: url("fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Pixelify Sans"; font-weight: 500 700; font-display: swap; src: url("fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); }
+
+    :root {
+      --bg: #0c0c12;
+      --panel: #15151f;
+      --text: #e8e6f0;
+      --soft: #a9a6b8;
+      --pink: #ff2bd6;
+      --cyan: #11d6e8;
+      --yellow: #ffd23f;
+      --green: #3ddc84;
+      --pixel: "Pixelify Sans", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Líneas de televisor antiguo */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px);
+    }
+
+    main { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.25rem 6rem; }
+
+    h1, h2, h3, .pixel { font-family: var(--pixel); font-weight: 600; letter-spacing: 0.03em; }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.15;
+      margin: 0 0 0.6rem;
+      color: #fff;
+      text-shadow: 3px 3px 0 var(--pink);
+    }
+
+    .intro { color: var(--soft); font-size: 1.05rem; margin: 0 0 2rem; }
+
+    /* ---------- Índice de niveles ---------- */
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 0.8rem;
+      margin: 0 0 3rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    .levels a {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+      padding: 0.75rem 0.9rem;
+      background: var(--panel);
+      border: 2px solid #2c2c3d;
+      box-shadow: 4px 4px 0 var(--cyan);
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--pixel);
+      font-size: 1rem;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .levels a:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--pink); }
+
+    .levels b {
+      flex: 0 0 auto;
+      min-width: 2.1rem;
+      padding: 0.1rem 0.35rem;
+      background: var(--pink);
+      color: #000;
+      text-align: center;
+    }
+
+    /* ---------- Cada nivel ---------- */
+    section {
+      margin: 0 0 3.5rem;
+      padding: 1.6rem 1.5rem 1.2rem;
+      background: var(--panel);
+      border: 2px solid #2c2c3d;
+      box-shadow: 6px 6px 0 #000, 6px 6px 0 2px var(--pink);
+      scroll-margin-top: 1rem;
+    }
+
+    h2 { font-size: 1.55rem; margin: 0 0 0.3rem; color: #fff; }
+
+    h2 .lvl {
+      display: inline-block;
+      margin-right: 0.5rem;
+      padding: 0 0.45rem;
+      background: var(--yellow);
+      color: #000;
+      font-size: 0.85em;
+    }
+
+    h3 { font-size: 1.15rem; margin: 1.6rem 0 0.4rem; color: var(--cyan); }
+
+    .goal { margin: 0 0 1rem; color: var(--soft); }
+
+    figure { margin: 1rem 0; }
+
+    figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 2px solid #000;
+      box-shadow: 4px 4px 0 var(--cyan);
+      image-rendering: auto;
+    }
+
+    figcaption { margin-top: 0.5rem; font-size: 0.85rem; color: var(--soft); }
+
+    ol.steps { margin: 0.5rem 0 0; padding: 0; list-style: none; counter-reset: step; }
+
+    ol.steps li {
+      position: relative;
+      margin: 0 0 0.85rem;
+      padding-left: 2.8rem;
+      counter-increment: step;
+    }
+
+    ol.steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0.05rem;
+      min-width: 1.9rem;
+      height: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--pink);
+      color: #000;
+      font-family: var(--pixel);
+      font-weight: 600;
+      box-shadow: 2px 2px 0 var(--cyan);
+    }
+
+    /* Lista que no corresponde a números de la captura */
+    ol.steps.plain li::before { background: var(--cyan); box-shadow: 2px 2px 0 var(--pink); }
+
+    .key {
+      display: inline-block;
+      padding: 0 0.4rem;
+      border: 2px solid var(--text);
+      font-family: var(--pixel);
+      font-size: 0.92em;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .box {
+      margin: 1.2rem 0 0.4rem;
+      padding: 0.9rem 1.1rem;
+      border: 2px dashed var(--yellow);
+      background: rgba(255, 210, 63, 0.06);
+    }
+
+    .box.ok { border-color: var(--green); background: rgba(61, 220, 132, 0.06); }
+    .box.warn { border-color: var(--pink); background: rgba(255, 43, 214, 0.06); }
+
+    .box strong:first-child { font-family: var(--pixel); letter-spacing: 0.04em; }
+
+    .top {
+      display: inline-block;
+      margin-top: 0.8rem;
+      font-family: var(--pixel);
+      font-size: 0.9rem;
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .gameover {
+      text-align: center;
+      font-family: var(--pixel);
+      font-size: 1.3rem;
+      color: var(--yellow);
+      text-shadow: 2px 2px 0 var(--pink);
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 1.2rem 1rem 1rem; }
+      ol.steps li { padding-left: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1 id="inicio">▶ Cómo usar el gestor</h1>
+  <p class="intro">
+    Aquí cambias tu web sin tocar código. Cada apartado es un «nivel»: léelos en orden la primera vez.
+    Los <span class="pixel" style="color:var(--pink)">números rosas</span> de las capturas son los mismos
+    que los de las instrucciones.
+  </p>
+
+  <ul class="levels">
+    <li><a href="#n1"><b>1</b> Entrar</a></li>
+    <li><a href="#n2"><b>2</b> La pantalla principal</a></li>
+    <li><a href="#n3"><b>3</b> Ver las obras en orden</a></li>
+    <li><a href="#n4"><b>4</b> Cambiar una obra y guardar</a></li>
+    <li><a href="#n5"><b>5</b> Fotos: añadir, quitar, ordenar</a></li>
+    <li><a href="#n6"><b>6</b> Portada de la sección</a></li>
+    <li><a href="#n7"><b>7</b> Textos, créditos y premios</a></li>
+    <li><a href="#n8"><b>8</b> Vídeos, IMDb y enlaces</a></li>
+    <li><a href="#n9"><b>9</b> Crear una obra nueva</a></li>
+    <li><a href="#n10"><b>10</b> Mover, ocultar o borrar</a></li>
+    <li><a href="#n11"><b>11</b> Sobre mí y redes</a></li>
+    <li><a href="#n12"><b>12</b> Menú y fondos</a></li>
+    <li><a href="#n13"><b>13</b> ¿Cuándo se ve en la web?</a></li>
+    <li><a href="#n14"><b>?</b> Si algo va mal</a></li>
+  </ul>
+
+  <!-- ===================================================== 1 -->
+  <section id="n1">
+    <h2><span class="lvl">NIVEL 1</span>Entrar</h2>
+    <p class="goal">Solo hay que hacerlo la primera vez en cada ordenador.</p>
+    <figure><img src="ayuda/01-entrar.webp" alt="Pantalla de entrada del gestor" loading="lazy"></figure>
+    <ol class="steps">
+      <li>Abre <strong>albertoalber.com/admin</strong> y pulsa <span class="key">Iniciar sesión con GitHub</span>.
+        Si se abre una ventanita de GitHub, pulsa <span class="key">Authorize</span>.</li>
+    </ol>
+    <div class="box"><strong>TRUCO:</strong> guarda <strong>albertoalber.com/admin</strong> en favoritos. Escríbelo siempre así, sin «www».</div>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 2 -->
+  <section id="n2">
+    <h2><span class="lvl">NIVEL 2</span>La pantalla principal</h2>
+    <figure><img src="ayuda/02-principal.webp" alt="Pantalla principal del gestor" loading="lazy"></figure>
+    <ol class="steps">
+      <li>Los <strong>tres apartados</strong> del gestor:
+        <strong>Obras</strong> (todas tus obras), <strong>Sobre mí</strong> (biografía, CV, email y redes) y
+        <strong>Secciones del menú y fondos</strong> (el menú de la web y las imágenes de fondo).</li>
+      <li><span class="key">❓ AYUDA</span>: abre esta página cuando quieras.</li>
+      <li><span class="key">+ OBRA</span>: crea una obra nueva (nivel 9).</li>
+      <li>Cada rectángulo es una obra. <strong>Pulsa encima para abrirla</strong> y cambiarla.
+        El número del principio es su posición dentro de su sección.</li>
+    </ol>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 3 -->
+  <section id="n3">
+    <h2><span class="lvl">NIVEL 3</span>Ver las obras en orden</h2>
+    <p class="goal">Al entrar, las obras salen mezcladas. Así las ves separadas por secciones y en el orden de la web.</p>
+    <figure><img src="ayuda/03a-agrupar.webp" alt="Menú Group by" loading="lazy"></figure>
+    <ol class="steps">
+      <li>Pulsa <span class="key">GROUP BY</span> y elige <span class="key">Sección</span>.</li>
+    </ol>
+    <figure><img src="ayuda/03b-ordenar.webp" alt="Menú Ordenar por" loading="lazy"></figure>
+    <ol class="steps" start="2" style="counter-reset: step 1">
+      <li>Pulsa <span class="key">ORDENAR POR</span> y elige <span class="key">Posición dentro de la sección</span>.</li>
+    </ol>
+    <figure>
+      <img src="ayuda/03c-lista-ordenada.webp" alt="Obras agrupadas y ordenadas" loading="lazy">
+      <figcaption>Resultado: cada sección con sus obras del 1 al último, igual que en la web.</figcaption>
+    </figure>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 4 -->
+  <section id="n4">
+    <h2><span class="lvl">NIVEL 4</span>Cambiar una obra y guardar</h2>
+    <p class="goal">Lo más importante: <strong>los cambios no se guardan solos</strong>. Siempre hay que pulsar «Publicar».</p>
+    <figure><img src="ayuda/04-obra-arriba.webp" alt="Pantalla de edición de una obra" loading="lazy"></figure>
+    <ol class="steps">
+      <li><span class="key">PUBLICAR</span>: guarda los cambios y los manda a la web (siguiente captura).</li>
+      <li>Los campos: haz clic dentro y escribe, como en cualquier formulario.</li>
+      <li>La <strong>vista previa</strong>: así se verá la obra en la web. Cambia mientras escribes.</li>
+      <li><span class="key">Eliminar entrada</span>: borra la obra entera. <strong>¡Cuidado!</strong> (mejor ocúltala, nivel 10).</li>
+      <li>La flecha <span class="key">←</span> vuelve a la lista de obras.</li>
+    </ol>
+    <figure><img src="ayuda/05-publicar.webp" alt="Menú Publicar" loading="lazy"></figure>
+    <ol class="steps plain">
+      <li>Al pulsar <span class="key">PUBLICAR</span> se abre un menú: pulsa <span class="key">Publicar ahora</span>.</li>
+      <li>Arriba a la izquierda pondrá <strong style="color:var(--green)">CAMBIOS GUARDADOS</strong>. Si pone
+        <strong style="color:var(--pink)">CAMBIOS NO GUARDADOS</strong>, aún no has publicado.</li>
+    </ol>
+    <div class="box warn"><strong>OJO:</strong> si sales de la obra sin publicar, el gestor te avisará. Si aceptas, pierdes los cambios.</div>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 5 -->
+  <section id="n5">
+    <h2><span class="lvl">NIVEL 5</span>Fotos: añadir, quitar y ordenar</h2>
+    <p class="goal">Baja dentro de la obra hasta <strong>«Imágenes de la obra»</strong>.</p>
+    <figure><img src="ayuda/07-imagenes.webp" alt="Lista de imágenes de una obra" loading="lazy"></figure>
+    <ol class="steps">
+      <li><span class="key">Add imágenes de la obra +</span>: añade un hueco nuevo al final para otra foto.</li>
+      <li>El asa <span class="key">═</span>: <strong>mantén pulsado y arrastra</strong> arriba o abajo para cambiar el orden.
+        La primera foto es la que se ve al abrir la obra.</li>
+      <li>La <span class="key">✕</span>: quita ese hueco (la foto deja de salir en la obra).</li>
+      <li><span class="key">Elige una imagen diferente</span>: cambia la foto de ese hueco (o elige una para un hueco nuevo).</li>
+      <li><span class="key">Quita la imagen</span>: vacía el hueco sin borrarlo.</li>
+    </ol>
+    <h3>Subir una foto desde tu ordenador</h3>
+    <figure><img src="ayuda/08-subir.webp" alt="Biblioteca de imágenes" loading="lazy"></figure>
+    <ol class="steps">
+      <li><span class="key">Subir nuevo</span>: busca la foto en tu ordenador. Se sube y aparece la primera de la lista.</li>
+      <li>Haz clic en la foto que quieras: se marca con un borde.</li>
+      <li><span class="key">Confirmar selección</span>: la pone en el hueco. ¡Listo!</li>
+    </ol>
+    <div class="box ok"><strong>NO TE PREOCUPES POR EL TAMAÑO:</strong> puedes subir fotos grandes. Al publicar se reducen solas a tamaño web.
+      Mejor en JPG; los nombres de archivo sin tildes ni espacios raros.</div>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 6 -->
+  <section id="n6">
+    <h2><span class="lvl">NIVEL 6</span>La portada en la página de sección</h2>
+    <p class="goal">Es la imagen que se ve en la cuadrícula (la página donde están todas las obras de la sección).</p>
+    <figure><img src="ayuda/09-portada.webp" alt="Campos de portada y encuadre" loading="lazy"></figure>
+    <ol class="steps">
+      <li><strong>Portada en la página de sección</strong>: pulsa <span class="key">Elige una imagen</span> y escoge la foto
+        (como en el nivel 5). Si la dejas vacía, se usa la que ya había o la primera foto.</li>
+      <li><strong>Encuadre</strong>: si la portada sale cortada (por ejemplo, no se ve una cara), elige hacia dónde moverla:
+        <em>Izquierda, Derecha, Arriba…</em></li>
+    </ol>
+    <div class="box"><strong>NOTA:</strong> «Miniatura actual (automática)» es la portada antigua. No hace falta tocarla.</div>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 7 -->
+  <section id="n7">
+    <h2><span class="lvl">NIVEL 7</span>Textos, créditos y premios</h2>
+    <figure><img src="ayuda/10-textos.webp" alt="Descripción y bloques de información" loading="lazy"></figure>
+    <ol class="steps">
+      <li><strong>Descripción</strong>: el texto principal, el que sale grande debajo del título.</li>
+      <li><strong>Bloques de información</strong>: lo que sale debajo en letra pequeña (ficha técnica, créditos, premios).
+        Pulsa la flecha <span class="key">&gt;</span> de un bloque para abrirlo.</li>
+    </ol>
+    <ol class="steps plain">
+      <li>Cada bloque tiene un <strong>título opcional</strong> (ej.: «Selecciones y reconocimientos») y unas <strong>líneas</strong>:
+        <strong>escribe un dato por renglón</strong> (pulsa <span class="key">Intro</span> para pasar al siguiente).</li>
+      <li>¿Créditos sin título? Deja el título vacío. ¿Lista de premios? Ponle título y una línea por premio.</li>
+      <li>Para añadir otro bloque: <span class="key">Add bloques de información +</span>. Se ordenan arrastrando el asa <span class="key">═</span>.</li>
+    </ol>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 8 -->
+  <section id="n8">
+    <h2><span class="lvl">NIVEL 8</span>Vídeos, IMDb y enlaces</h2>
+    <figure><img src="ayuda/11-enlaces.webp" alt="Botones de vídeo, IMDb y enlaces de interés" loading="lazy"></figure>
+    <ol class="steps">
+      <li><strong>Botones de vídeo</strong>: pulsa <span class="key">Add botones de vídeo +</span>, deja el texto «Ver vídeo»
+        (o pon «Ver parte 1»…) y pega el enlace de YouTube o Vimeo.</li>
+      <li><strong>Enlace de IMDb</strong>: pega la dirección de la ficha. Aparecerá el botón «Ver en IMDb».</li>
+      <li><strong>Enlaces de interés</strong>: noticias, entrevistas, tiendas… Escribe el texto que se verá y pega la dirección.</li>
+    </ol>
+    <div class="box"><strong>TRUCO:</strong> para copiar un enlace, ve a la página (YouTube, IMDb…), haz clic en la barra de direcciones
+      de arriba, <span class="key">Ctrl</span> + <span class="key">C</span> para copiar y aquí <span class="key">Ctrl</span> + <span class="key">V</span> para pegar.</div>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 9 -->
+  <section id="n9">
+    <h2><span class="lvl">NIVEL 9</span>Crear una obra nueva</h2>
+    <ol class="steps plain">
+      <li>En la pantalla principal pulsa <span class="key">+ OBRA</span>.</li>
+    </ol>
+    <figure><img src="ayuda/12-nueva.webp" alt="Formulario de obra nueva" loading="lazy"></figure>
+    <ol class="steps">
+      <li>Escribe el <strong>título</strong>.</li>
+      <li>Elige la <strong>sección</strong> donde va (Fotografía, Audiovisual…).</li>
+      <li>Pon la <strong>posición</strong> (el nivel 10 lo explica). Si no sabes, deja 99 y saldrá la última.</li>
+    </ol>
+    <ol class="steps plain">
+      <li>Sigue bajando: año, fotos (nivel 5), portada (nivel 6), textos (nivel 7), vídeos y enlaces (nivel 8).</li>
+      <li>Si la obra <strong>no es tuya como director/a o autor/a</strong>, desactiva
+        «Mostrar “Alberto Alber, año” bajo el título»: solo saldrá el año.</li>
+      <li>Pulsa <span class="key">PUBLICAR</span> → <span class="key">Publicar ahora</span>.</li>
+    </ol>
+    <div class="box warn"><strong>IMPORTANTE:</strong> una obra sin ninguna foto <strong>no aparece</strong> en la web.</div>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 10 -->
+  <section id="n10">
+    <h2><span class="lvl">NIVEL 10</span>Mover, ocultar o borrar una obra</h2>
+    <figure><img src="ayuda/06-campos.webp" alt="Campos Publicada, Sección y Posición" loading="lazy"></figure>
+    <ol class="steps">
+      <li><strong>Publicada</strong>: apágalo para <strong>ocultar</strong> la obra de la web sin borrarla. Vuelve a encenderlo para que salga.</li>
+      <li><strong>Sección</strong>: cámbiala para mover la obra a otra sección.</li>
+      <li><strong>Posición dentro de la sección</strong>: el lugar que ocupa. <strong>1 = la primera</strong>, 2 = la segunda…</li>
+    </ol>
+    <h3>¿Cómo meto una obra entre otras dos?</h3>
+    <p>Usa un número con decimales. Ejemplo: para ponerla <strong>entre la 2 y la 3</strong>, escribe <span class="key">2.5</span>.
+      Las demás no hace falta tocarlas. Para que sea <strong>la primera</strong>, pon <span class="key">0.5</span>.
+      Para que sea <strong>la última</strong>, pon <span class="key">99</span>.</p>
+    <h3>Borrar del todo</h3>
+    <p>Dentro de la obra, <span class="key">Eliminar entrada</span> (arriba) y confirma. No se puede deshacer desde el gestor,
+      así que, si dudas, mejor ocúltala.</p>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 11 -->
+  <section id="n11">
+    <h2><span class="lvl">NIVEL 11</span>Sobre mí: biografía, CV, email y redes</h2>
+    <p class="goal">En el menú de la izquierda pulsa <strong>Sobre mí</strong> y luego <strong>Sobre mí, contacto y redes</strong>.</p>
+    <figure><img src="ayuda/13a-sobre-mi.webp" alt="Biografía y currículum" loading="lazy"></figure>
+    <ol class="steps">
+      <li><strong>Biografía</strong>: cada recuadro es un párrafo. Para añadir otro: <span class="key">Add biografía +</span>.</li>
+      <li><strong>Currículum (PDF)</strong>: <span class="key">Elige un archivo diferente</span> y sube tu PDF nuevo. Es el botón «Descargar CV» de la web.</li>
+    </ol>
+    <figure><img src="ayuda/13b-redes.webp" alt="Redes sociales" loading="lazy"></figure>
+    <ol class="steps">
+      <li><span class="key">Add redes sociales +</span>: añade una red nueva.</li>
+      <li>Tus redes, en el orden en que salen en la web (arrástralas con <span class="key">═</span> para cambiarlo).
+        En <strong>Red</strong> eliges cuál es: Instagram, Vimeo, TikTok… y se pone su icono sola.</li>
+      <li><strong>Enlace</strong>: pega la dirección de tu perfil.</li>
+    </ol>
+    <div class="box"><strong>¿TU RED NO ESTÁ EN LA LISTA?</strong> Elige «Otra» y escribe su nombre en «Nombre»: saldrá escrito en vez de con icono.</div>
+    <p>No olvides <span class="key">PUBLICAR</span> → <span class="key">Publicar ahora</span>.</p>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 12 -->
+  <section id="n12">
+    <h2><span class="lvl">NIVEL 12</span>Menú y fondos</h2>
+    <p class="goal">En el menú de la izquierda pulsa <strong>Secciones del menú y fondos</strong> y luego el recuadro con el mismo nombre.</p>
+    <figure><img src="ayuda/14a-fondos.webp" alt="Fondos de portada y Sobre mí" loading="lazy"></figure>
+    <ol class="steps">
+      <li><strong>Fondo de la portada</strong>: la imagen de la página de inicio.</li>
+      <li><strong>Fondo de Sobre mí</strong>.</li>
+    </ol>
+    <p>Para cambiar uno: <span class="key">Elige una imagen diferente</span> → <span class="key">Subir nuevo</span> → elige la foto → <span class="key">Confirmar selección</span>.
+      Mejor imágenes horizontales y oscuras, para que el texto se lea bien.</p>
+    <figure><img src="ayuda/14b-secciones.webp" alt="Lista de secciones" loading="lazy"></figure>
+    <ol class="steps">
+      <li><strong>Nombre en el menú</strong>: cómo se llama la sección en la web.</li>
+      <li><strong>Imagen de fondo</strong> de esa sección.</li>
+      <li><strong>Portadas en formato A4 vertical</strong>: enciéndelo en secciones con carteles o cubiertas.</li>
+    </ol>
+    <ol class="steps plain">
+      <li><strong>Cambiar el orden del menú</strong>: arrastra las secciones con el asa <span class="key">═</span>.</li>
+      <li><strong>Crear una sección nueva</strong>: baja del todo, <span class="key">Add secciones +</span>, ponle nombre,
+        identificador (en minúsculas y sin espacios, ej.: <em>performance</em>) y fondo. Luego, en cada obra, elígela en «Sección».</li>
+    </ol>
+    <div class="box warn"><strong>NO CAMBIES EL «IDENTIFICADOR»</strong> de una sección que ya tiene obras: dejarían de encontrarla.</div>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== 13 -->
+  <section id="n13">
+    <h2><span class="lvl">NIVEL 13</span>¿Cuándo se ve el cambio en la web?</h2>
+    <ol class="steps plain">
+      <li>Tras pulsar <span class="key">Publicar ahora</span>, la web tarda unos <strong>3 a 5 minutos</strong> en actualizarse.</li>
+      <li>Luego abre <strong>albertoalber.com</strong> y recarga con <span class="key">Ctrl</span> + <span class="key">F5</span>
+        (en Mac <span class="key">Cmd</span> + <span class="key">Shift</span> + <span class="key">R</span>).</li>
+      <li>Mientras tanto, en el gestor las fotos recién subidas pueden verse como un cuadro roto. Es normal: se arregla cuando la web termina de actualizarse.</li>
+    </ol>
+    <div class="box ok"><strong>CONSEJO:</strong> haz todos los cambios de una obra y publica <strong>una vez al final</strong>.
+      Si publicas muchas veces seguidas, se forma una cola y tarda más.</div>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+
+  <!-- ===================================================== ? -->
+  <section id="n14">
+    <h2><span class="lvl">?</span>Si algo va mal</h2>
+    <h3>Ha pasado mucho rato y no veo el cambio</h3>
+    <p>En Cloudflare entra en el proyecto <strong>albertoalber</strong> → pestaña <strong>Deployments</strong>. El de arriba del todo debe
+      poner <strong style="color:var(--green)">Success</strong>. Si pone <strong style="color:var(--pink)">Failed</strong>, copia el mensaje y pide ayuda.</p>
+    <h3>Me he equivocado y ya he publicado</h3>
+    <p>Vuelve a la obra, deja el campo como estaba y publica otra vez. Además, todo queda guardado en GitHub:
+      cualquier cambio se puede recuperar.</p>
+    <h3>No me deja entrar</h3>
+    <p>Comprueba que estás en <strong>albertoalber.com/admin</strong> (sin «www»), que tienes abierta tu cuenta de GitHub y vuelve a pulsar
+      <span class="key">Iniciar sesión con GitHub</span>.</p>
+    <h3>Una obra nueva no aparece</h3>
+    <p>Revisa que tiene <strong>al menos una foto</strong>, que <strong>Publicada</strong> está encendido y que eligiste una <strong>Sección</strong>.</p>
+    <p class="gameover">★ ¡NIVELES SUPERADOS! ★</p>
+    <a class="top" href="#inicio">▲ volver al índice</a>
+  </section>
+</main>
+</body>
+</html>

@@ -55,7 +55,7 @@ collections:
       - label: Sección
         name: seccion
         widget: relation
-        collection: ajustes
+        collection: secciones
         file: secciones
         search_fields: ["secciones.*.nombre"]
         display_fields: ["secciones.*.nombre"]
@@ -128,12 +128,13 @@ collections:
           - { label: Dirección (https://...), name: url, widget: string }
 
   # -------------------------------------------------------------------------
-  - name: ajustes
-    label: Ajustes de la web
+  - name: sobre-mi
+    label: Sobre mí
+    description: Tu biografía, el currículum, el email y las redes sociales. Pulsa en «Sobre mí, contacto y redes» para editarlo.
     editor: { preview: false }
     files:
       - name: sitio
-        label: Sobre mí, contacto, redes y fondos
+        label: Sobre mí, contacto y redes
         file: content/sitio.json
         format: json
         fields:
@@ -188,15 +189,20 @@ collections:
                   - { label: "Otra (se muestra su nombre en texto)", value: otra }
               - { label: Enlace (https://...), name: url, widget: string }
               - { label: Nombre (solo para «Otra»), name: nombre, widget: string, required: false }
-          - { label: Fondo de la portada (inicio), name: fondoInicio, widget: image,
-              hint: "Los fondos de las demás secciones se cambian en Ajustes → Secciones del menú y fondos." }
-          - { label: Fondo de Sobre mí, name: fondoSobreMi, widget: image }
 
+  # -------------------------------------------------------------------------
+  - name: secciones
+    label: Secciones del menú y fondos
+    description: El menú de la web y la imagen de fondo de cada página. Pulsa en «Secciones del menú y fondos» para editarlo.
+    editor: { preview: false }
+    files:
       - name: secciones
         label: Secciones del menú y fondos
         file: content/secciones.json
         format: json
         fields:
+          - { label: Fondo de la portada (inicio), name: fondoInicio, widget: image }
+          - { label: Fondo de Sobre mí, name: fondoSobreMi, widget: image }
           - label: Secciones
             name: secciones
             widget: list

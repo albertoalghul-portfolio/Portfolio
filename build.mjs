@@ -34,7 +34,8 @@ const lines = (t) => (t || "").split("\n").map(l => l.trim()).filter(Boolean);
 
 /* ------------------------------------------------------------------ datos */
 const sitio = readJson("content/sitio.json");
-const secciones = (readJson("content/secciones.json").secciones || []).filter(s => s.id && s.nombre);
+const seccionesFile = readJson("content/secciones.json");
+const secciones = (seccionesFile.secciones || []).filter(s => s.id && s.nombre);
 const sectionIds = new Set(secciones.map(s => s.id));
 
 const obrasDir = path.join(ROOT, "content/obras");
@@ -60,10 +61,21 @@ for (const file of fs.readdirSync(obrasDir).filter(f => f.endsWith(".json")).sor
 /* --------------------------------------------------------------- imágenes */
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
-for (const item of ["index.html", "css", "js", "img", "admin"]) {
+// Las imágenes se "enlazan" en vez de copiarse (mucho más rápido); si no se puede, se copian
+function linkTree(src, dst) {
+  const st = fs.statSync(src);
+  if (st.isDirectory()) {
+    fs.mkdirSync(dst, { recursive: true });
+    for (const name of fs.readdirSync(src)) linkTree(path.join(src, name), path.join(dst, name));
+  } else {
+    try { fs.linkSync(src, dst); } catch { fs.copyFileSync(src, dst); }
+  }
+}
+for (const item of ["index.html", "css", "js", "admin"]) {
   const src = path.join(ROOT, item);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(DIST, item), { recursive: true });
 }
+linkTree(path.join(ROOT, "img"), path.join(DIST, "img"));
 
 // Las imágenes subidas desde el gestor se reducen a tamaño web en dist/
 async function optimize(relPath) {
@@ -74,6 +86,7 @@ async function optimize(relPath) {
     const buf = await sharp(fs.readFileSync(out)).rotate()
       .resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 80, progressive: true, mozjpeg: true }).toBuffer();
+    fs.unlinkSync(out);           // rompe el enlace: el original del repositorio no se toca
     fs.writeFileSync(out, buf);
   } catch (e) { console.warn(`Aviso: no se pudo optimizar ${relPath} (${e.message})`); }
 }
@@ -139,7 +152,10 @@ const SITE = {
     .map(r => ({ type: r.red || "otra", url: r.url, name: r.nombre || "" }))
 };
 const SECTIONS = [...secciones.map(s => ({ id: s.id, name: s.nombre })), { id: "sobre-mi", name: "Sobre mí" }];
-const BACKGROUNDS = { home: rel(sitio.fondoInicio), "sobre-mi": rel(sitio.fondoSobreMi) };
+const BACKGROUNDS = {
+  home: rel(seccionesFile.fondoInicio || sitio.fondoInicio),
+  "sobre-mi": rel(seccionesFile.fondoSobreMi || sitio.fondoSobreMi)
+};
 for (const s of secciones) BACKGROUNDS[s.id] = rel(s.fondo);
 const A4_SECTIONS = secciones.filter(s => s.formatoA4).map(s => s.id);
 const BIO = (sitio.bio || []).filter(Boolean);
