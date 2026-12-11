@@ -138,6 +138,73 @@
     }
 
     #aa-help iframe { flex: 1; width: 100%; border: 0; }
+
+    /* ---------- MASCOTA: muñeca pixelada con bocadillo ---------- */
+    #aa-pet {
+      position: fixed;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      cursor: pointer;
+      user-select: none;
+      /* vuelve a sus colores reales dentro del tema invertido */
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    #aa-pet[hidden] { display: none; }
+
+    #aa-pet.right { right: 28px; top: 96px; width: 300px; }
+    #aa-pet.left  { left: 22px; bottom: 14px; width: 250px; }
+
+    #aa-pet img {
+      filter: none !important;
+      image-rendering: pixelated;
+      height: 226px;
+      width: auto;
+      margin-left: 18px;
+    }
+
+    #aa-pet.left img { height: 170px; }
+
+    /* Cuadro de diálogo estilo videojuego de rol */
+    .aa-bubble {
+      position: relative;
+      min-height: 4.6em;
+      margin-bottom: 18px;
+      padding: 0.7rem 0.9rem 1.1rem;
+      background: #14143c;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 3px #000, 6px 6px 0 3px #ff2bd6;
+      color: #ffffff;
+      font: 500 16px/1.35 "Pixelify Sans", "Courier New", monospace;
+      letter-spacing: 0.02em;
+    }
+
+    #aa-pet.left .aa-bubble { font-size: 14px; }
+
+    .aa-bubble::after {
+      content: "";
+      position: absolute;
+      left: 54px;
+      bottom: -16px;
+      border: 8px solid transparent;
+      border-top-color: #ffffff;
+      border-left-color: #ffffff;
+    }
+
+    .aa-bubble .aa-next {
+      position: absolute;
+      right: 8px;
+      bottom: 2px;
+      font-size: 12px;
+      color: #11d6e8;
+      animation: aa-blink 0.8s steps(1) infinite;
+    }
+
+    .aa-bubble .aa-next[hidden] { display: none; }
+
+    @keyframes aa-blink { 50% { opacity: 0; } }
   </style>
 </head>
 <body>
@@ -148,6 +215,12 @@
       <button type="button" id="aa-help-close">✕ Cerrar y volver</button>
     </div>
     <iframe title="Ayuda" data-src="ayuda.html"></iframe>
+  </div>
+
+  <!-- Mascota: la muñeca con sus frases (imágenes en admin/mascota) -->
+  <div id="aa-pet" hidden title="Pulsa para la siguiente frase">
+    <div class="aa-bubble"><span class="aa-text"></span><span class="aa-next" hidden>▼</span></div>
+    <img class="aa-sprite" alt="">
   </div>
 
   <!-- Decap CMS: el editor se carga desde internet y lee admin/config.yml -->
@@ -186,6 +259,62 @@
       } catch (e) { /* sin almacenamiento: no pasa nada */ }
     }
     new MutationObserver(addHelpTab).observe(document.body, { childList: true, subtree: true });
+
+    /* ---------- MASCOTA ---------- */
+    const FRASES = [
+      ["saludo",     "Qué pasa cara pasa"],
+      ["pensando",   "El tití pigmeo es el mono más pequeño del mundo y cabe en la palma de una mano"],
+      ["baile",      "lalalalal ♪"],
+      ["explicando", "Los monos araña tienen una cola prensil tan fuerte que funciona como una quinta extremidad"],
+      ["guino",      "¿Alberto Alber? Claro que le conozco, es un buen chaval."],
+      ["pensando",   "El rugido del mono aullador puede escucharse hasta a cinco kilómetros de distancia en la selva"],
+      ["novia",      "¿Alberto Alber? Le conozco, es mi novia."],
+      ["explicando", "Los macacos japoneses se bañan en aguas termales volcánicas para sobrevivir al invierno"],
+      ["cenita",     "No trabajes mucho, necesito que me hagas la cenita"],
+      ["pensando",   "El mono patas es el primate más rápido de todos y alcanza los 55 kilómetros por hora"]
+    ];
+    const pet = document.getElementById("aa-pet");
+    const petText = pet.querySelector(".aa-text");
+    const petNext = pet.querySelector(".aa-next");
+    const petImg = pet.querySelector(".aa-sprite");
+    let petIdx = -1, typing = null, petTimer = null;
+
+    // Precarga de las animaciones
+    [...new Set(FRASES.map(f => f[0]))].forEach(n => { const i = new Image(); i.src = `mascota/${n}.gif`; });
+
+    function nextPhrase() {
+      petIdx = (petIdx + 1) % FRASES.length;
+      const [gif, text] = FRASES[petIdx];
+      petImg.src = `mascota/${gif}.gif`;
+      clearInterval(typing); clearTimeout(petTimer);
+      petNext.hidden = true; petText.textContent = "";
+      let i = 0;
+      typing = setInterval(() => {                 // texto letra a letra
+        petText.textContent = text.slice(0, ++i);
+        if (i >= text.length) { clearInterval(typing); petNext.hidden = false; }
+      }, 32);
+      petTimer = setTimeout(nextPhrase, Math.max(6500, text.length * 85 + 3500));
+    }
+    pet.addEventListener("click", nextPhrase);
+
+    // Solo aparece en las listas (donde hay hueco libre), nunca encima del editor
+    function placePet() {
+      const logged = !!document.querySelector('[class*="AppHeaderNavList"]');
+      const inEditor = /\/(entries|new)(\/|$)/.test(location.hash);
+      const w = window.innerWidth, h = window.innerHeight;
+      let mode = null;
+      if (logged && !inEditor) {
+        if (w >= 1330) mode = "right";
+        else if (h >= 700) mode = "left";
+      }
+      if (!mode) { pet.hidden = true; return; }
+      pet.className = mode; pet.hidden = false;
+      if (petIdx === -1) nextPhrase();
+    }
+    window.addEventListener("hashchange", placePet);
+    window.addEventListener("resize", placePet);
+    new MutationObserver(placePet).observe(document.body, { childList: true });
+    setInterval(placePet, 1500);
 
     /* ---------- Vista previa de las obras con el aspecto de la web ---------- */
     CMS.registerPreviewStyle("/css/styles.css");
