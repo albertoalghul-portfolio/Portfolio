@@ -146,16 +146,17 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      cursor: pointer;
       user-select: none;
+      pointer-events: none;
+      transition: top 0.25s steps(4);
       /* vuelve a sus colores reales dentro del tema invertido */
       filter: invert(1) hue-rotate(180deg);
     }
 
     #aa-pet[hidden] { display: none; }
 
-    #aa-pet.right { right: 28px; top: 96px; width: 300px; }
-    #aa-pet.left  { left: 22px; bottom: 14px; width: 250px; }
+    #aa-pet.big   { width: 300px; }
+    #aa-pet.small { width: 250px; }
 
     #aa-pet img {
       filter: none !important;
@@ -165,7 +166,7 @@
       margin-left: 18px;
     }
 
-    #aa-pet.left img { height: 170px; }
+    #aa-pet.small img { height: 170px; }
 
     /* Cuadro de diálogo estilo videojuego de rol */
     .aa-bubble {
@@ -181,7 +182,7 @@
       letter-spacing: 0.02em;
     }
 
-    #aa-pet.left .aa-bubble { font-size: 14px; }
+    #aa-pet.small .aa-bubble { font-size: 14px; }
 
     .aa-bubble::after {
       content: "";
@@ -218,7 +219,7 @@
   </div>
 
   <!-- Mascota: la muñeca con sus frases (imágenes en admin/mascota) -->
-  <div id="aa-pet" hidden title="Pulsa para la siguiente frase">
+  <div id="aa-pet" hidden>
     <div class="aa-bubble"><span class="aa-text"></span><span class="aa-next" hidden>▼</span></div>
     <img class="aa-sprite" alt="">
   </div>
@@ -260,61 +261,124 @@
     }
     new MutationObserver(addHelpTab).observe(document.body, { childList: true, subtree: true });
 
-    /* ---------- MASCOTA ---------- */
+    /* ---------- MASCOTA ----------
+       Cambia de frase (y de GIF) solo al cambiar de página o de apartado,
+       y cada vez aparece en un sitio distinto de los huecos libres. */
     const FRASES = [
       ["saludo",     "Qué pasa cara pasa"],
-      ["pensando",   "El tití pigmeo es el mono más pequeño del mundo y cabe en la palma de una mano"],
       ["baile",      "lalalalal ♪"],
-      ["explicando", "Los monos araña tienen una cola prensil tan fuerte que funciona como una quinta extremidad"],
+      ["baile",      "Toma, toma, toma"],
       ["guino",      "¿Alberto Alber? Claro que le conozco, es un buen chaval."],
-      ["pensando",   "El rugido del mono aullador puede escucharse hasta a cinco kilómetros de distancia en la selva"],
       ["novia",      "¿Alberto Alber? Le conozco, es mi novia."],
-      ["explicando", "Los macacos japoneses se bañan en aguas termales volcánicas para sobrevivir al invierno"],
       ["cenita",     "No trabajes mucho, necesito que me hagas la cenita"],
+      ["pensando",   "El tití pigmeo es el mono más pequeño del mundo y cabe en la palma de una mano"],
+      ["explicando", "Los monos araña tienen una cola prensil tan fuerte que funciona como una quinta extremidad"],
+      ["pensando",   "El rugido del mono aullador puede escucharse hasta a cinco kilómetros de distancia en la selva"],
+      ["explicando", "Los macacos japoneses se bañan en aguas termales volcánicas para sobrevivir al invierno"],
       ["pensando",   "El mono patas es el primate más rápido de todos y alcanza los 55 kilómetros por hora"]
     ];
     const pet = document.getElementById("aa-pet");
     const petText = pet.querySelector(".aa-text");
     const petNext = pet.querySelector(".aa-next");
     const petImg = pet.querySelector(".aa-sprite");
-    let petIdx = -1, typing = null, petTimer = null;
+    let petIdx = -1, typing = null, lastSpot = null, lastHash = null;
 
     // Precarga de las animaciones
     [...new Set(FRASES.map(f => f[0]))].forEach(n => { const i = new Image(); i.src = `mascota/${n}.gif`; });
 
-    function nextPhrase() {
-      petIdx = (petIdx + 1) % FRASES.length;
-      const [gif, text] = FRASES[petIdx];
+    function sayPhrase(idx) {
+      petIdx = idx;
+      const [gif, text] = FRASES[idx];
       petImg.src = `mascota/${gif}.gif`;
-      clearInterval(typing); clearTimeout(petTimer);
+      clearInterval(typing);
       petNext.hidden = true; petText.textContent = "";
       let i = 0;
       typing = setInterval(() => {                 // texto letra a letra
         petText.textContent = text.slice(0, ++i);
         if (i >= text.length) { clearInterval(typing); petNext.hidden = false; }
       }, 32);
-      petTimer = setTimeout(nextPhrase, Math.max(6500, text.length * 85 + 3500));
     }
-    pet.addEventListener("click", nextPhrase);
 
-    // Solo aparece en las listas (donde hay hueco libre), nunca encima del editor
-    function placePet() {
+    // Baraja: salen todas las frases (en orden aleatorio) antes de repetir ninguna
+    let deck = [];
+    function randomPhrase() {
+      if (!deck.length) {
+        deck = FRASES.map((_, i) => i).filter(i => i !== petIdx);
+        for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+      }
+      sayPhrase(deck.pop());
+    }
+
+    // Huecos libres: la columna vacía de la derecha y la zona bajo el menú de la izquierda
+    function freeSpots() {
+      const w = window.innerWidth, h = window.innerHeight, spots = [];
+      const header = document.querySelector('[class*="AppHeader-css"], header');
+      const topMin = (header ? header.getBoundingClientRect().bottom : 60) + 20;
+      if (w >= 1330) {                                   // derecha (muñeca grande)
+        const H = 350;
+        for (let top = topMin; top + H <= h - 10; top += 90) spots.push({ side: "right", size: "big", top });
+      }
+      const side = document.querySelector('[class*="SidebarContainer"]');
+      const sideBottom = side ? side.getBoundingClientRect().bottom + 24 : 380;
+      const H2 = 290;                                    // izquierda (muñeca pequeña)
+      for (let top = sideBottom; top + H2 <= h - 10; top += 70) spots.push({ side: "left", size: "small", top });
+      return spots;
+    }
+
+    function moveToNewSpot() {
+      const spots = freeSpots();
+      if (!spots.length) { pet.hidden = true; return false; }
+      // Elige un sitio al azar, distinto (o lejos) del anterior
+      let pool = spots;
+      if (lastSpot) {
+        const far = spots.filter(s => s.side !== lastSpot.side || Math.abs(s.top - lastSpot.top) >= 150);
+        if (far.length) pool = far;
+      }
+      const spot = pool[Math.floor(Math.random() * pool.length)];
+      applySpot(spot);
+      return true;
+    }
+
+    function applySpot(spot) {
+      lastSpot = spot;
+      pet.className = spot.size;
+      pet.style.top = spot.top + "px";
+      pet.style.left = spot.side === "left" ? "22px" : "";
+      pet.style.right = spot.side === "right" ? "28px" : "";
+      pet.hidden = false;
+    }
+
+    function visibleHere() {
       const logged = !!document.querySelector('[class*="AppHeaderNavList"]');
       const inEditor = /\/(entries|new)(\/|$)/.test(location.hash);
-      const w = window.innerWidth, h = window.innerHeight;
-      let mode = null;
-      if (logged && !inEditor) {
-        if (w >= 1330) mode = "right";
-        else if (h >= 700) mode = "left";
-      }
-      if (!mode) { pet.hidden = true; return; }
-      pet.className = mode; pet.hidden = false;
-      if (petIdx === -1) nextPhrase();
+      return logged && !inEditor;
     }
-    window.addEventListener("hashchange", placePet);
-    window.addEventListener("resize", placePet);
-    new MutationObserver(placePet).observe(document.body, { childList: true });
-    setInterval(placePet, 1500);
+
+    // Al cambiar de página o apartado: frase nueva y sitio nuevo
+    function onNavigate() {
+      if (!visibleHere()) { pet.hidden = true; lastHash = location.hash; return; }
+      if (location.hash === lastHash && petIdx !== -1 && !pet.hidden) return;
+      lastHash = location.hash;
+      if (!moveToNewSpot()) return;
+      if (petIdx === -1) sayPhrase(0); else randomPhrase();
+    }
+
+    // Si cambia el tamaño de la ventana, solo se recoloca (sin cambiar de frase)
+    function onResize() {
+      if (!visibleHere() || petIdx === -1) return;
+      const spots = freeSpots();
+      if (!spots.length) { pet.hidden = true; return; }
+      const same = lastSpot && spots.find(s => s.side === lastSpot.side && s.top === lastSpot.top);
+      applySpot(same || spots[0]);
+    }
+
+    window.addEventListener("hashchange", () => setTimeout(onNavigate, 150));
+    window.addEventListener("resize", onResize);
+    // Primera aparición, en cuanto el gestor termina de cargar tras iniciar sesión
+    const firstShow = new MutationObserver(() => {
+      if (visibleHere() && document.querySelector('[class*="SidebarContainer"]')) { onNavigate(); if (petIdx !== -1) firstShow.disconnect(); }
+    });
+    firstShow.observe(document.body, { childList: true, subtree: true });
 
     /* ---------- Vista previa de las obras con el aspecto de la web ---------- */
     CMS.registerPreviewStyle("/css/styles.css");
