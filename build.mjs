@@ -71,7 +71,7 @@ function linkTree(src, dst) {
     try { fs.linkSync(src, dst); } catch { fs.copyFileSync(src, dst); }
   }
 }
-for (const item of ["index.html", "css", "js", "admin"]) {
+for (const item of ["index.html", "favicon.ico", "css", "js", "admin"]) {
   const src = path.join(ROOT, item);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(DIST, item), { recursive: true });
 }
